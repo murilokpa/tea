@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sensory Relax</title>
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(270deg, #89f7fe, #66a6ff, #89f7fe);
+  background-size: 600% 600%;
+  animation: gradientMove 10s ease infinite;
+  height: 100vh;
+  overflow: hidden;
+}
+
+@keyframes gradientMove {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+h1 {
+  color: white;
+  text-align: center;
+}
+
+.container {
+  position: fixed;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  z-index: 3;
+}
+
+.button {
+  background: white;
+  border-radius: 20px;
+  padding: 18px;
+  text-align: center;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.info-container {
+  position: fixed;
+  left: 10px;
+  bottom: 10px;
+  z-index: 3;
+}
+
+.info-toggle {
+  background: white;
+  padding: 10px 14px;
+  border-radius: 15px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.info-box {
+  position: fixed;
+  left: 10px;
+  bottom: 10px;
+  width: min(220px, 40vw);
+  background: rgba(255,255,255,0.9);
+  padding: 12px;
+  border-radius: 15px;
+  font-size: 12px;
+}
+
+.info-close {
+  position: absolute;
+  top: 5px;
+  right: 8px;
+  background: red;
+  color: white;
+  border-radius: 50%;
+  width: 22px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+</style>
+</head>
+<body>
+
+<h1>RELAXAMENTO SENSORIAL</h1>
+
+<div class="container">
+  <div class="button" onclick="startBubbles()">🔵 Bolhas</div>
+  <div class="button" onclick="startColors()">🎨 Cores</div>
+  <div class="button" onclick="startRain()">🌧️ Chuva</div>
+  <div class="button" onclick="startDinos()">🦖 Dinossauros</div>
+  <div class="button" onclick="startZoo()">🐶 Zoológico</div>
+  <div class="button" onclick="clearScreen()">🔄 Limpar</div>
+</div>
+
+<div class="info-container">
+  <div class="info-toggle" onclick="toggleInfo()">📘 Sobre</div>
+  <div class="info-box" id="infoBox" style="display:none;">
+    <div class="info-close" onclick="toggleInfo()">❌</div>
+    <strong>Sobre o Autismo</strong><br>
+    TEA:.<br><br>
+    🔗 Saiba mais no site oficial:<br>
+    <a href="https://www.gov.br/saude/pt-br/assuntos/saude-de-a-a-z/a/autismo"_blank">gov.br - TEA</a>
+  </div>
+</div>
+
+<canvas id="canvas"></canvas>
+
+<script>
+let canvas, ctx, animation;
+let bubbles = [];
+let rain = [];
+let dinos = [];
+let animals = [];
+
+function initCanvas(){
+  canvas = document.getElementById('canvas');
+  ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+
+function resetCanvas(){
+  cancelAnimationFrame(animation);
+  canvas.style.pointerEvents = 'none';
+  canvas.onclick = null;
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+}
+
+// 🫧 BOLHAS
+function startBubbles(){
+  initCanvas();
+  resetCanvas();
+
+  for(let i=0;i<30;i++){
+    bubbles.push({x:Math.random()*canvas.width,y:Math.random()*canvas.height,r:20,dy:2});
+  }
+  animateBubbles();
+}
+
+function animateBubbles(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  bubbles.forEach(b=>{
+    ctx.beginPath();
+    ctx.arc(b.x,b.y,b.r,0,Math.PI*2);
+    ctx.fillStyle='rgba(255,255,255,0.5)';
+    ctx.fill();
+    b.y -= b.dy;
+    if(b.y<0) b.y = canvas.height;
+  });
+  animation = requestAnimationFrame(animateBubbles);
+}
+
+// 🎨 CORES
+function startColors(){
+  initCanvas();
+  resetCanvas();
+  canvas.style.pointerEvents = 'auto';
+
+  canvas.onclick = (e)=>{
+    ctx.beginPath();
+    ctx.arc(e.clientX,e.clientY,40,0,Math.PI*2);
+    ctx.fillStyle = `hsl(${Math.random()*360},100%,70%)`;
+    ctx.fill();
+  };
+}
+
+// 🌧️ CHUVA
+function startRain(){
+  initCanvas();
+  resetCanvas();
+  rain = [];
+
+  for(let i=0;i<100;i++){
+    rain.push({x:Math.random()*canvas.width,y:Math.random()*canvas.height,l:15,s:4});
+  }
+  animateRain();
+}
+
+function animateRain(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  ctx.strokeStyle='rgba(255,255,255,0.5)';
+
+  rain.forEach(r=>{
+    ctx.beginPath();
+    ctx.moveTo(r.x,r.y);
+    ctx.lineTo(r.x,r.y+r.l);
+    ctx.stroke();
+    r.y += r.s;
+    if(r.y>canvas.height){r.y=0;}
+  });
+
+  animation = requestAnimationFrame(animateRain);
+}
+
+// 🦖 DINOS
+function startDinos(){
+  initCanvas();
+  resetCanvas();
+  dinos=[];
+
+  for(let i=0;i<5;i++){
+    dinos.push({x:Math.random()*canvas.width,y:canvas.height-40,s:2,d:1});
+  }
+  animateDinos();
+}
+
+function animateDinos(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle='green';
+  ctx.fillRect(0,canvas.height-30,canvas.width,30);
+
+  dinos.forEach((d,i)=>{
+    ctx.font="30px Arial";
+    ctx.fillText(i%2?"🦖":"🦕",d.x,d.y);
+    d.x+=d.s*d.d;
+    if(d.x<0||d.x>canvas.width)d.d*=-1;
+  });
+
+  animation = requestAnimationFrame(animateDinos);
+}
+
+// 🐶 ZOO
+function startZoo(){
+  initCanvas();
+  resetCanvas();
+
+  canvas.style.pointerEvents = 'auto';
+
+  animals=[];
+  const emojis=["🐶","🐱","🐵","🦁","🐸","🐼"];
+
+  for(let i=0;i<15;i++){
+    animals.push({
+      x:Math.random()*canvas.width,
+      y:Math.random()*canvas.height,
+      e:emojis[Math.floor(Math.random()*emojis.length)],
+      dragging:false,
+      size:30,
+      dir:Math.random()<0.5?-1:1,
+      speed:Math.random()*1+0.5
+    });
+  }
+
+  canvas.onmousedown = (e)=>{
+    animals.forEach(a=>{
+      const dx=e.clientX-a.x;
+      const dy=e.clientY-a.y;
+      if(Math.sqrt(dx*dx+dy*dy)<a.size){
+        a.dragging=true;
+      }
+    });
+  };
+
+  canvas.onmousemove = (e)=>{
+    animals.forEach(a=>{
+      if(a.dragging){
+        a.x=e.clientX;
+        a.y=e.clientY;
+      }
+    });
+  };
+
+  canvas.onmouseup = ()=>{
+    animals.forEach(a=>a.dragging=false);
+  };
+
+  animateZoo();
+}
+
+function animateZoo(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+
+  // movimento automático
+  animals.forEach(a=>{
+    if(!a.dragging){
+      a.x += a.speed * a.dir;
+      if(a.x < 0 || a.x > canvas.width) a.dir *= -1;
+    }
+  });
+
+  // juntar iguais
+  for(let i=0;i<animals.length;i++){
+    for(let j=i+1;j<animals.length;j++){
+      let a=animals[i];
+      let b=animals[j];
+
+      if(a.e===b.e){
+        let dx=a.x-b.x;
+        let dy=a.y-b.y;
+        let dist=Math.sqrt(dx*dx+dy*dy);
+
+        if(dist < (a.size/2)){
+          a.size += 5;
+          animals.splice(j,1);
+          break;
+        }
+      }
+    }
+  }
+
+  // desenhar
+  animals.forEach(a=>{
+    ctx.font = a.size + "px Arial";
+    ctx.fillText(a.e,a.x,a.y);
+  });
+
+  animation = requestAnimationFrame(animateZoo);
+}
+
+function clearScreen(){
+  resetCanvas();
+}
+
+function toggleInfo(){
+  const box=document.getElementById('infoBox');
+  box.style.display = box.style.display==='none'?'block':'none';
+}
+
+window.onload=()=>{
+  initCanvas();
+
+  console.assert(canvas!==null,'Canvas não encontrado');
+  console.assert(typeof startZoo==='function','startZoo não existe');
+};
+</script>
+
+</body>
+</html>
